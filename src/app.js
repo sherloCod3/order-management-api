@@ -9,28 +9,22 @@ const { errorMiddleware } = require('./middlewares/errorMiddleware');
 
 const app = express();
 
-// Body parser
 app.use(express.json());
 
-// Load Swagger document
 const swaggerDocument = YAML.load(path.join(__dirname, '../swagger.yml'));
-
-// Swagger route
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-// Mount routers
 app.use('/auth', authRoutes);
 app.use('/order', orderRoutes);
 
-// Catch-all route to handle 404s cleanly
+// Fallback 404
 app.use((req, res, next) => {
   res.status(404).json({
     success: false,
-    message: `Can't find ${req.originalUrl} on this server!`
+    message: `A rota ${req.originalUrl} não foi encontrada no servidor.`
   });
 });
 
-// Use global error middleware
 app.use(errorMiddleware);
 
 module.exports = app;

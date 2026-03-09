@@ -1,12 +1,9 @@
 /**
- * Maps the incoming Portuguese JSON payload to the corresponding Prisma/Database schema.
- * 
- * @param {Object} data - The payload containing Portuguese fields.
- * @returns {Object} The mapped object ready to be inserted using Prisma.
+ * Converte payload em pt-BR (numeroPedido) para schema interno (orderId)
  */
 function mapPayloadToOrder(data) {
   if (!data || !data.numeroPedido) {
-    throw new Error('Payload is missing requirement fields like "numeroPedido".');
+    throw new Error('Payload enviou requisição inválida. "numeroPedido" não encontrado.');
   }
 
   const mappedOrder = {
@@ -30,12 +27,7 @@ function mapPayloadToOrder(data) {
 }
 
 /**
- * Maps the database English schema back to the Portuguese JSON response if needed.
- * Although the requirement mentions transforming input strictly, it is good practice
- * to return a consistent representation. Here we format it matching the document example.
- * 
- * @param {Object} order - The Order object from the database
- * @returns {Object} The formatted JSON representation
+ * Converte model retornado do banco pro front
  */
 function formatOrderResponse(order) {
   if (!order) return null;

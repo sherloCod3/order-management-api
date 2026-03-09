@@ -5,26 +5,21 @@ const { mapPayloadToOrder, formatOrderResponse } = require('../utils/dataMapper'
 const { AppError } = require('../middlewares/errorMiddleware');
 
 /**
- * Creates a new order.
- * Expected JSON payload receives Portuguese fields.
+ * Cria um pedido usando o payload pt-BR
  */
 async function createOrder(req, res, next) {
   try {
     const rawData = req.body;
-    
-    // Map input to internal DB schema
     const mappedData = mapPayloadToOrder(rawData);
 
-    // Check if order already exists
     const existing = await prisma.order.findUnique({
       where: { orderId: mappedData.orderId }
     });
 
     if (existing) {
-      return next(new AppError('Order already exists.', 409));
+      return next(new AppError('Pedido já existe', 409));
     }
 
-    // Save transaction
     const order = await prisma.order.create({
       data: mappedData,
       include: {
@@ -42,7 +37,7 @@ async function createOrder(req, res, next) {
 }
 
 /**
- * Gets a specific order by ID.
+ * Busca pedido por orderId
  */
 async function getOrder(req, res, next) {
   try {
@@ -54,7 +49,7 @@ async function getOrder(req, res, next) {
     });
 
     if (!order) {
-      return next(new AppError('Order not found.', 404));
+      return next(new AppError('Pedido não encontrado', 404));
     }
 
     res.status(200).json({
@@ -67,7 +62,7 @@ async function getOrder(req, res, next) {
 }
 
 /**
- * Lists all orders.
+ * Retorna todos os pedidos da base
  */
 async function listOrders(req, res, next) {
   try {
@@ -85,7 +80,7 @@ async function listOrders(req, res, next) {
 }
 
 /**
- * Updates an existing order.
+ * Atualiza request completo de um pedido existente
  */
 async function updateOrder(req, res, next) {
   try {
@@ -97,10 +92,9 @@ async function updateOrder(req, res, next) {
     });
 
     if (!existing) {
-      return next(new AppError('Order not found.', 404));
+      return next(new AppError('Pedido não encontrado', 404));
     }
 
-    // Delete existing items to replace with new ones
     await prisma.item.deleteMany({
       where: { orderId: id }
     });
@@ -121,7 +115,7 @@ async function updateOrder(req, res, next) {
 }
 
 /**
- * Deletes an order by ID.
+ * Remove o pedido e seus itens pelo id
  */
 async function deleteOrder(req, res, next) {
   try {
@@ -132,7 +126,7 @@ async function deleteOrder(req, res, next) {
     });
 
     if (!existing) {
-      return next(new AppError('Order not found.', 404));
+      return next(new AppError('Pedido não encontrado', 404));
     }
 
     await prisma.order.delete({
@@ -141,7 +135,7 @@ async function deleteOrder(req, res, next) {
 
     res.status(200).json({
       success: true,
-      message: 'Order deleted successfully'
+      message: 'Pedido deletado'
     });
   } catch (error) {
     next(error);

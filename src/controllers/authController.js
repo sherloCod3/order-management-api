@@ -1,12 +1,11 @@
 const jwt = require('jsonwebtoken');
 
 /**
- * Very simple mock authentication just to generate a standard JWT token for the challenge.
+ * Gera um token admin fake para validar rotas do projeto
  */
 function login(req, res) {
   const { username, password } = req.body;
 
-  // Mock checking login
   if (username === 'admin' && password === 'admin') {
     const secret = process.env.JWT_SECRET || 'fallback-secret-key';
     const token = jwt.sign({ username, role: 'admin' }, secret, { expiresIn: '1h' });
@@ -18,7 +17,7 @@ function login(req, res) {
   } else {
     res.status(401).json({
       success: false,
-      message: 'Invalid credentials. Use admin:admin'
+      message: 'Use admin:admin'
     });
   }
 }

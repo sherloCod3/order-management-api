@@ -1,10 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { AppError } = require('./errorMiddleware');
 
-/**
- * Middleware to verify JWT tokens.
- * Secures routes that require authentication.
- */
+// Verifica token JWT
 function protect(req, res, next) {
   let token;
 
@@ -16,16 +13,16 @@ function protect(req, res, next) {
   }
 
   if (!token) {
-    return next(new AppError('Not authorized to access this route. Please provide a token.', 401));
+    return next(new AppError('Forneça um token JWT', 401));
   }
 
   try {
     const secret = process.env.JWT_SECRET || 'fallback-secret-key';
     const decoded = jwt.verify(token, secret);
-    req.user = decoded;
+    req.user = decoded; 
     next();
   } catch (error) {
-    return next(new AppError('Invalid or expired token.', 401));
+    return next(new AppError('Token inválido ou expirado', 401));
   }
 }
 
