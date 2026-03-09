@@ -23,7 +23,7 @@ app.use('/auth', authRoutes);
 app.use('/order', orderRoutes);
 
 // Catch-all route to handle 404s cleanly
-app.all('*', (req, res, next) => {
+app.use((req, res, next) => {
   res.status(404).json({
     success: false,
     message: `Can't find ${req.originalUrl} on this server!`
